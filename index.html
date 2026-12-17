@@ -44,7 +44,9 @@ function check() {
       if (r.state === 'empty') return show('<h1>Nothing to categorize yet</h1><p>Your ' + esc(r.label) + ' categorizer has no rows yet.</p>');
       if (r.state === 'complete') return show('<h1>Thank you, you\'re all set</h1><p>Every row of your ' + esc(r.label) + ' categorizer has a category. We\'re finishing your report now.</p>');
       var rows = r.blank.slice(0, 25).map(function (x) {
-        return '<tr><td>Row ' + esc(x.row) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.item) + '</td><td class="amt">' + esc(x.amount) + '</td></tr>';
+        return '<tr><td>Row ' + esc(x.row) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.item)
+          + (x.why && x.why !== 'blank' ? '<div class="muted" style="font-size:13px">' + esc(x.why) + ': pick one from the dropdown</div>' : '')
+          + '</td><td class="amt">' + esc(x.amount) + '</td></tr>';
       }).join('');
       show('<h1>' + r.blank.length + (r.blank.length === 1 ? ' row still needs' : ' rows still need') + ' a category</h1>'
         + '<p>On the <b>' + esc(r.tab) + '</b> tab of your ' + esc(r.year) + ' categorizer:</p><table>' + rows + '</table>'
