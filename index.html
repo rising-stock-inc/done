@@ -37,8 +37,9 @@ function check() {
   fetch(BRIDGE, { method: 'POST', body: JSON.stringify({ action: 'doneCheck', done: token }) })
     .then(function (r) { return r.json(); })
     .then(function (r) {
-      if (!r.ok) throw new Error(r.error || 'error');
-      if (r.state === 'invalid') return show('<h1>This link is not valid</h1><p>Please use the button in your most recent Rising Stock email.</p>');
+      if (!r.ok) return problem(r.title, r.todo, r.ref);
+      if (r.state === 'invalid') return problem('This link does not work', 'Use the green button in your most recent Rising Stock email.', 'RS-601', false);
+      if (r.state === 'busy') return problem('Please try again in a moment', 'Many people were using the system at once. Wait a minute and click below.', 'RS-602', true);
       if (r.state === 'done') return show('<h1>You\'re all set</h1><p>We already have everything for ' + esc(r.label) + '. Thank you.</p>');
       if (r.state === 'empty') return show('<h1>Nothing to categorize yet</h1><p>Your ' + esc(r.label) + ' categorizer has no rows yet.</p>');
       if (r.state === 'complete') return show('<h1>Thank you, you\'re all set</h1><p>Every row of your ' + esc(r.label) + ' categorizer has a category. We\'re finishing your report now.</p>');
@@ -53,8 +54,15 @@ function check() {
         + '<button class="ghost" onclick="check()">Check again</button>');
     })
     .catch(function () {
-      show('<h1>We could not check right now</h1><p>Please try again in a minute.</p><button class="ghost" onclick="check()">Try again</button>');
+      problem('We could not reach Rising Stock', 'Check your internet, wait a minute, and try again.', 'RS-403', true);
     });
+}
+// Plain words, a way to try again, and a reference number to give Rising Stock if it keeps happening.
+function problem(title, todo, ref, retry) {
+  show('<h1>' + esc(title || 'Something went wrong') + '</h1><p>' + esc(todo || 'Please try again in a minute.') + '</p>'
+    + (retry !== false ? '<button class="ghost" onclick="check()">Try again</button>' : '')
+    + '<p class="muted" style="margin-top:18px;font-size:13px">If it keeps happening, reply to your Rising Stock email and include this reference: <b>'
+    + esc(ref || 'RS-499') + '</b> (' + esc(new Date().toLocaleString()) + ')</p>');
 }
 check();
 </script>
